@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Financial Advisor Chatbot</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, #e8ebf8, #f5f7ff);
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar {
+            background: linear-gradient(90deg, #3f51b5, #5c6bc0);
+            color: white;
+            padding: 14px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-links a {
+            margin-right: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .profile {
+            font-weight: 600;
+        }
+
+        /* ================= CHAT CONTAINER ================= */
+        .chat-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 75vh;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+            color: #3f51b5;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f7f9ff;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .user {
+            background: #3f51b5;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot {
+            background: #e0e4ff;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* ================= INPUT AREA ================= */
+        .input-area {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            background: white;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .input-area button {
+            margin-left: 10px;
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: none;
+            background: #3f51b5;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .input-area button:hover {
+            background: #2f3ea8;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<div class="navbar">
+    <div class="logo">💰 FinAdvisor</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('chatbot') }}">Chatbot</a>
+        <a href="{{ url_for('investbot') }}">Investment Advisor</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+    <div class="profile">
+        👤 {{ session['username'] }}
+    </div>
+</div>
+
+<!-- ================= CHAT ================= -->
+<div class="chat-container">
+    <div class="chat-header">
+        Financial Advice Chatbot
+    </div>
+
+    <div class="messages" id="messages">
+        <div class="message bot">
+            👋 Hello {{ session['username'] }}!  
+            Tell me about your income and expenses.
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input id="userInput" placeholder="Type your financial question here..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+    if (!message) return;
+
+    const messages = document.getElementById("messages");
+
+    // User message
+    messages.innerHTML += `
+        <div class="message user">${message}</div>
+    `;
+
+    fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message })
+    })
+    .then(res => res.json())
+    .then(data => {
+        messages.innerHTML += `
+            <div class="message bot">${data.reply.replace(/\n/g, "<br>")}</div>
+        `;
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    input.value = "";
+}
+</script>
+
+</body>
+</html>

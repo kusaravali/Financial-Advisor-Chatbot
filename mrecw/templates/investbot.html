@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>InvestBot | Financial Advisor</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: #f4f6fb;
+}
+
+/* ================= NAVBAR ================= */
+.navbar {
+    background: linear-gradient(90deg, #3f51b5, #5c6bc0);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* MENU BUTTON */
+.menu-btn {
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.menu-btn span {
+    margin-left: 8px;
+    font-weight: bold;
+}
+
+/* PROFILE */
+.profile {
+    position: relative;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 32px;
+    background: white;
+    color: #333;
+    width: 150px;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.dropdown a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: #333;
+}
+
+.dropdown a:hover {
+    background: #f0f0f0;
+}
+
+.profile:hover .dropdown {
+    display: block;
+}
+
+/* ================= SIDE MENU ================= */
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: -260px;
+    width: 260px;
+    height: 100%;
+    background: #ffffff;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+    transition: left 0.3s ease;
+    padding-top: 60px;
+    z-index: 1000;
+}
+
+.side-menu h3 {
+    padding-left: 25px;
+    margin-bottom: 10px;
+    color: #3f51b5;
+}
+
+.side-menu a {
+    display: block;
+    padding: 14px 25px;
+    font-size: 15px;
+    color: #333;
+    text-decoration: none;
+}
+
+.side-menu a:hover {
+    background: #f4f6fb;
+}
+
+/* ================= CONTENT ================= */
+.container {
+    max-width: 500px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #3f51b5;
+}
+
+label {
+    font-weight: 600;
+    margin-top: 12px;
+    display: block;
+}
+
+input, select, textarea, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+textarea {
+    resize: none;
+}
+
+button {
+    background: #3f51b5;
+    color: white;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    background: #2f3ea8;
+}
+
+#result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #eef1ff;
+    border-radius: 6px;
+}
+
+/* ================= FOOTER ================= */
+footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 13px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= SIDE MENU ================= -->
+<div id="sideMenu" class="side-menu">
+    <h3>Menu</h3>
+    <a href="{{ url_for('investbot') }}">🏠 Home</a>
+    <a href="{{ url_for('chatbot') }}">💬 Chatbot</a>
+    <a href="#" onclick="showAbout()">ℹ About</a>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<div class="navbar">
+    <div class="menu-btn" onclick="toggleMenu()">☰ <span>Menu</span></div>
+
+    <div class="profile">
+        👤 {{ session['username'] }}
+        <div class="dropdown">
+            <a href="#">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- ================= INVEST ADVISOR ================= -->
+<div class="container" id="advisorSection">
+    <h2>📈 Investment Advisor</h2>
+
+    <label>Monthly Income (₹)</label>
+    <input type="number" id="income">
+
+    <label>Monthly Expenses (₹)</label>
+    <input type="number" id="expenses">
+
+    <label>Investment Instruments</label>
+    <textarea id="investments" rows="3"></textarea>
+
+    <label>Risk Tolerance</label>
+    <select id="risk">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+    </select>
+
+    <button onclick="getAdvice()">Get Investment Advice</button>
+
+    <div id="result"></div>
+</div>
+
+<!-- ================= ABOUT SECTION ================= -->
+<div class="container" id="aboutSection" style="display:none;">
+    <h2>About Finance Advisor</h2>
+
+    <p>
+        Finance Advisor is the platform which aims to bridge the gap between complex
+        financial planning and everyday users by offering accessible and affordable
+        guidance without the need for professional financial advisors.
+    </p>
+
+    <p>
+        With an interactive and user-friendly interface, InvestBot assists students,
+        young professionals, and individuals in budgeting, saving, and choosing suitable
+        investment options according to their financial goals and risk appetite.
+    </p>
+
+    <p>
+        By combining AI models such as Gemini with modern web technologies, InvestBot
+        demonstrates the effective application of FinTech solutions to improve financial
+        literacy, decision-making, and long-term financial stability.
+    </p>
+
+    <button onclick="showAdvisor()">⬅ Back to Advisor</button>
+</div>
+
+<footer>
+    © 2025 FinAdvisor | Secure Financial Platform
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function toggleMenu() {
+    const menu = document.getElementById("sideMenu");
+    menu.style.left = menu.style.left === "0px" ? "-260px" : "0px";
+}
+
+function showAbout() {
+    document.getElementById("advisorSection").style.display = "none";
+    document.getElementById("aboutSection").style.display = "block";
+    document.getElementById("sideMenu").style.left = "-260px";
+}
+
+function showAdvisor() {
+    document.getElementById("aboutSection").style.display = "none";
+    document.getElementById("advisorSection").style.display = "block";
+}
+
+function getAdvice() {
+    const income = document.getElementById("income").value;
+    const expenses = document.getElementById("expenses").value;
+    const investments = document.getElementById("investments").value;
+    const risk = document.getElementById("risk").value;
+
+    fetch("/finance_advice", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            income: income,
+            expenses: expenses,
+            investments: investments,
+            risk_tolerance: risk
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerHTML =
+            "<b>💡 Advice:</b><br>" + data.advice;
+    });
+}
+</script>
+
+</body>
+</html>

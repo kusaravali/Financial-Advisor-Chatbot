@@ -1,0 +1,18 @@
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #283c86, #45a247);
+}
+
+.chat-container {
+    width: 400px;
+    margin: 60px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+#chat-box {
+    height: 300px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
